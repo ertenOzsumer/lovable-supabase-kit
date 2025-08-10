@@ -1,0 +1,3 @@
+# supabase/functions/form-submit/supabase.toml
+name = "form-submit"
+verify_jwt = false  # For public forms. Set to true if you plan to send JWT from your site.

@@ -1,0 +1,61 @@
+<!-- examples/lovable-embed.html -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lovable → Supabase Form</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; max-width: 680px; margin: 40px auto; }
+    label { display:block; margin-top:12px; }
+    input, textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; }
+    button { margin-top:14px; padding:10px 14px; border:0; background:#111; color:#fff; border-radius:10px; }
+    .ok { color: #0a7; }
+    .err { color: #c33; }
+  </style>
+</head>
+<body>
+  <h1>Law Sphere Sign-up</h1>
+  <form id="lovable-form">
+    <label>Name<input name="name" required></label>
+    <label>Email<input name="email" type="email" required></label>
+    <label>Law Firm<input name="law_firm" required></label>
+    <label>Message (optional)<textarea name="message" rows="4"></textarea></label>
+    <button type="submit">Submit</button>
+  </form>
+  <p id="status"></p>
+
+  <script>
+    const endpoint = "https://<YOUR-PROJECT-REF>.functions.supabase.co/form-submit";
+
+    document.getElementById('lovable-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      const payload = Object.fromEntries(fd.entries());
+
+      const status = document.getElementById('status');
+      status.textContent = "Submitting…";
+      status.className = "";
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (res.ok) {
+          status.textContent = json.duplicate ? "Thanks! You're already on the list." : "Thanks! You're in.";
+          status.className = "ok";
+        } else {
+          status.textContent = json.error || "Submission failed";
+          status.className = "err";
+        }
+      } catch (err) {
+        status.textContent = "Network error";
+        status.className = "err";
+      }
+    });
+  </script>
+</body>
+</html>
